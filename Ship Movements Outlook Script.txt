@@ -1,0 +1,134 @@
+Sub CopyEmail()
+ 
+Dim Item As MailItem
+Dim r As Object  'As Word.Range
+Dim doc As Object 'As Word.Document
+Dim xlApp As Object, wkb As Object
+
+Set xlApp = CreateObject("Excel.Application")
+Const strpath = "H:\Network Documents\Current Work\FST pt2\Ship Movements.xlsm" 'Set path for file to use
+
+'Test if file open. If open, then close and open again. If closed, then open.
+If IsFileOpen(strpath) Then
+        Set wb = CreateObject(strpath)
+        wb.Close True
+        Set wb = xlApp.Workbooks.Open(strpath)
+    Else
+        Set wb = xlApp.Workbooks.Open(strpath)
+    End If
+
+'Make file visible
+xlApp.Visible = True
+
+'Create new worksheet with today's date as title
+xlApp.Run "Sheetname"
+
+'Script to copy email to worksheet.
+Dim wks As Object
+Set wks = xlApp.activeworkbook.ActiveSheet
+
+For Each Item In Application.ActiveExplorer.Selection
+    Set doc = Item.GetInspector.WordEditor
+    For x = 1 To doc.tables.Count
+        Set r = doc.tables(x)
+        r.Range.Copy
+        wks.PasteSpecial Format:="Text", Link:=False, DisplayAsIcon:=False
+        wks.Cells(wks.Rows.Count, 1).End(3).Offset(1).Select
+    Next
+Next
+
+'Macro to format data
+xlApp.Run "Master"
+
+'Close and save workbook
+'wb.Close True
+
+'Run rule in Outlook to move all emails from BPOSS in Inbox to another folder
+Application.Session.DefaultStore.GetRules.Item("BPOSS").Execute
+
+End Sub
+
+Function IsFileOpen(FileName As String)
+    Dim filenum As Integer, errnum As Integer
+
+    On Error Resume Next   ' Turn error checking off.
+    filenum = FreeFile()   ' Get a free file number.
+    ' Attempt to open the file and lock it.
+    Open FileName For Input Lock Read As #filenum
+    Close filenum          ' Close the file.
+    errnum = Err           ' Save the error number that occurred.
+    On Error GoTo 0        ' Turn error checking back on.
+
+    ' Check to see which error occurred.
+    Select Case errnum
+
+        ' No error occurred.
+        ' File is NOT already open by another user.
+        Case 0
+         IsFileOpen = False
+
+        ' Error number for "Permission Denied."
+        ' File is already opened by another user.
+        Case 70
+            IsFileOpen = True
+
+        ' Another error occurred.
+        Case Else
+            Error errnum
+    End Select
+
+End Function
+
+
+Sub CopytoExcel(MyMail As MailItem)
+ 
+On Error GoTo ErrorMsg
+ 
+ Dim strID As String
+ Dim olNS As Outlook.NameSpace
+ Dim msg As MailItem
+  
+ strID = MyMail.EntryID
+ Set olNS = Application.GetNamespace("MAPI")
+ Set msg = olNS.GetItemFromID(strID)
+
+Dim r As Object  'As Word.Range
+Dim doc As Object 'As Word.Document
+Dim xlApp As Object, wkb As Object
+
+Set xlApp = CreateObject("Excel.Application")
+Set wkb = xlApp.Workbooks.Open("H:\Current Work\FST pt2\Ship Movements.xlsm")
+
+xlApp.Visible = True
+
+xlApp.Run "Sheetname"
+
+Dim wks As Object
+Set wks = xlApp.activeworkbook.ActiveSheet
+
+Set doc = msg.GetInspector.WordEditor
+
+For x = 1 To doc.tables.Count
+    Set r = doc.tables(x)
+    r.Range.Copy
+    wks.PasteSpecial Format:="Text", Link:=False, DisplayAsIcon:=False
+    wks.Cells(wks.Rows.Count, 1).End(3).Offset(1).Select
+Next
+
+xlApp.Run "Master"
+
+wkb.Close True
+
+MsgBox ("Ship Movements has ben updated")
+ 
+ Set msg = Nothing
+ Set fwd = Nothing
+ Set olNS = Nothing
+
+Exit Sub
+
+ErrorMsg:
+MsgBox ("Ship Operations Not Updated")
+
+End Sub
+

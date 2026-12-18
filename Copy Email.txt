@@ -1,0 +1,49 @@
+Sub CopyEmail()
+ 
+Dim Item As MailItem
+Dim r As Object  'As Word.Range
+Dim doc As Object 'As Word.Document
+Dim xlApp As Object, wkb As Object
+
+Set xlApp = CreateObject("Excel.Application")
+Const strpath = "C:\Users\olwro5\Documents\Work Archive\FST\Ship Movements.xlsm" 'Set path for file to use
+
+'Test if file open. If open, then close and open again. If closed, then open.
+If IsFileOpen(strpath) Then
+        Set wb = CreateObject(strpath)
+        wb.Close True
+        Set wb = xlApp.workbooks.Open(strpath)
+    Else
+        Set wb = xlApp.workbooks.Open(strpath)
+    End If
+
+'Make file visible
+xlApp.Visible = True
+
+'Create new worksheet with today's date as title
+xlApp.Run "Sheetname"
+
+'Script to copy email to worksheet.
+Dim wks As Object
+Set wks = xlApp.activeworkbook.ActiveSheet
+
+For Each Item In Application.ActiveExplorer.Selection
+    Set doc = Item.GetInspector.WordEditor
+    For x = 1 To doc.tables.Count
+        Set r = doc.tables(x)
+        r.Range.Copy
+        wks.PasteSpecial Format:="Text", Link:=False, DisplayAsIcon:=False
+        wks.Cells(wks.Rows.Count, 1).End(3).Offset(1).Select
+    Next
+Next
+
+'Macro to format data
+xlApp.Run "Master"
+
+'Close and save workbook
+'wb.Close True
+
+'Run rule in Outlook to move all emails from BPOSS in Inbox to another folder
+'Application.Session.DefaultStore.GetRules.Item("BPOSS").Execute
+
+End Sub

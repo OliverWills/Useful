@@ -1,0 +1,54 @@
+Sub move2folder()
+On Error Resume Next
+
+Set objOutlook = CreateObject("Outlook.Application")
+Set objNamespace = objOutlook.GetNamespace("MAPI")
+Set objFolderSrc = objNamespace.Folder("olwro5 - BP Outlook")
+Set objFolderDst = objFolderSrc.Folders("_Reviewed")
+
+Set colItems = objFolderSrc.Items
+Set colFilteredItems = colItems.Restrict("[UnRead] = False")
+
+For Each objMessage In colFilteredItems
+objMessage.Move objFolderDst
+Next
+
+End Sub
+
+
+Sub MoveToFiled()
+On Error Resume Next
+
+Dim ns As Outlook.NameSpace
+Dim moveToFolder As Outlook.MAPIFolder
+Dim objItem As Outlook.MailItem
+
+Set ns = Application.GetNamespace("MAPI")
+
+'Define path to the target folder
+Set moveToFolder = ns.Folders("Mailbox - Jim Merrell").Folders("@Filed")
+
+If Application.ActiveExplorer.Selection.Count = 0 Then
+   MsgBox ("No item selected")
+   Exit Sub
+End If
+
+If moveToFolder Is Nothing Then
+   MsgBox "Target folder not found!", vbOKOnly + vbExclamation, "Move Macro Error"
+End If
+
+For Each objItem In Application.ActiveExplorer.Selection
+   If moveToFolder.DefaultItemType = olMailItem Then
+      If objItem.Class = olMail Then
+         objItem.move moveToFolder
+      End If
+  End If
+Next
+
+Set objItem = Nothing
+Set moveToFolder = Nothing
+Set ns = Nothing
+
+End Sub
+
+

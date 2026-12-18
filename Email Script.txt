@@ -1,0 +1,121 @@
+Sub CleanInbox()
+
+Dim objNS As Outlook.NameSpace
+Dim objFolder As Outlook.MAPIFolder
+Dim ConvoFolder As Outlook.MAPIFolder
+Dim ItemsMoved As Long
+Dim class As String
+Dim collItems As New Collection
+Dim ConvoColl As New Collection
+Dim StrArray() As String
+Dim FindThisString As String
+
+Set objNS = GetNamespace("MAPI")
+
+'Choose which folder you want to clean
+Set objFolder = objNS.GetDefaultFolder(olFolderInbox)
+'Set objFolder = Application.ActiveExplorer.CurrentFolder
+
+On Error Resume Next
+
+ItemsMoved = 0
+
+'Collect all emails in a collection
+For Each Item In objFolder.Items
+    collItems.Add Item
+Next
+
+For Each Item In collItems
+
+If TypeName(Item) = "MailItem" Then
+
+    If InStr(Item.Subject, "CAREMAX") > 0 Or InStr(Item.SenderName, "Merthyr") > 0 Then
+        Item.Move objNS.Folders("Mailbox").Folders("Work").Folders("Caremax")
+        ItemsMoved = ItemsMoved + 1
+    End If
+
+    If Item.UnRead = False Then
+    If Item.FlagStatus <> olFlagMarked Then
+    	
+	
+        If Item.SenderName = "BP Talent and Learning" Or Item.SenderName = "BP Training" Or InStr(Item.SenderName, "MyLearning@") > 0 Then
+            Item.Move objNS.Folders("Mailbox").Folders("Courses")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        If InStr(Item.Subject, "BPWIN") > 0 Or InStr(Item.SenderName, "BPWIN") > 0 Then
+            Item.Move objNS.Folders("Mailbox").Folders("Extramural").Folders("BP WIN")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        If InStr(Item.Subject, "BUG") > 0 Or InStr(Item.To, "G SUN BUG") > 0 Then
+            Item.Move objNS.Folders("Mailbox").Folders("Extramural").Folders("Cycling")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        If InStr(Item.Subject, "D&I") > 0 Then
+            Item.Move objNS.Folders("Mailbox").Folders("Extramural").Folders("D&I")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        If InStr(UCase(Item.Subject), UCase("Run Club")) > 0 Then 'Ucase just ignores upper case. You have to get upper case right otherwise.
+            Item.Move objNS.Folders("Mailbox").Folders("Extramural").Folders("Running")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        If InStr(Item.Subject, "UGS") > 0 Then
+            Item.Move objNS.Folders("Mailbox").Folders("Grads").Folders("UGS")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        If InStr(Item.Categories, "Personal") > 0 Then
+            Item.Move objNS.Folders("Mailbox").Folders("Personal")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        If InStr(Item.SenderEmailAddress, "concur") > 0 Then
+            Item.Move objNS.Folders("Mailbox").Folders("Useful").Folders("Expenses").Folders("Concur")
+            ItemsMoved = ItemsMoved + 1
+        End If
+        
+        
+GoTo FaultFinder
+    If ItemsMoved > 0 Then
+    MsgBox Item.Subject 'Creates a pop up showing the email that is causing a problem so you can move it manually
+    Exit Sub
+    End If
+FaultFinder:
+        
+    End If
+    End If
+    
+End If
+    
+If Item.class = 53 Or Item.class = 54 Or Item.class = 55 Or Item.class = 56 Or Item.class = 57 Then 'These are cancelled, accepted, tentative meeting invitations
+    Item.Move objNS.Folders("Conversation History").Folders("Meeting Notifications")
+    ItemsMoved = ItemsMoved + 1
+End If
+
+Next Item
+
+Set ConvoFolder = objNS.Folders("oliver.wills@uk.bp.com").Folders("Conversation History")
+
+For Each Item In ConvoFolder.Items
+    ConvoColl.Add Item
+Next
+
+For Each Item In ConvoColl
+    Item.Move objNS.Folders("Conversation History").Folders("Conversation History")
+Next
+
+MsgBox ItemsMoved & " of " & collItems.Count & " Mail Items Moved" & vbNewLine & ConvoColl.Count & " Conversations Moved"
+
+ProgramExit:
+  Exit Sub
+ErrorHandler:
+  Item.Display
+  MsgBox Err.Number & " - " & Err.Description & vbNewLine & "Sender: " & Item.SenderName & vbNewLine & "Subject: " & Item.Subject
+  MsgBox ItemsMoved & " Mail Items Moved"
+  Resume ProgramExit
+
+End Sub
