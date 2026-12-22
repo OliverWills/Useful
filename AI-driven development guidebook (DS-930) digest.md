@@ -1,9 +1,10 @@
 # AI-driven development guidebook (DS-930): English digest
 
 Source: Digital Agency (Japan), Strategy and Organisation Group, *AI駆動開発実践ガイドブック: AIを活用した政府情報システム開発の実践的な指針* (AI-Driven Development Practice Guidebook: practical guidance for developing government information systems with AI), DS-930, version 1.0, 17 December 2026. 96 pages, classed as *Informative* (guidance, not a binding standard). Digest made 20 Dec 2026 from the PDF Oliver supplied.
-https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/e2a06143-ed29-4f1d-9c31-0f06fca67afc/d6556305/20261217_resources_standard_guidelines_guideline_01.pdf
-Reference: https://www.digital.go.jp/en/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79
 
+https://www.digital.go.jp/assets/contents/node/basic_page/field_ref_resources/e2a06143-ed29-4f1d-9c31-0f06fca67afc/d6556305/20261217_resources_standard_guidelines_guideline_01.pdf
+
+Reference: https://www.digital.go.jp/en/press/f6c7d91a-85ac-48ce-b5d8-c6dbb2495c79
 
 This keeps every rule, setting and checklist item. Parts that only make sense inside the Japanese government (procurement, outsourcing contracts, budgets, approval forms, named laws) are cut to a line each and marked *(government only)*. Section numbers match the original. Numbers the guidebook calls "setting examples" are examples, not fixed standards.
 
